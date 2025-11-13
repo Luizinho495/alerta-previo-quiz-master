@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Alerta Prévio - Quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+
+    <!-- 🏠 MENU PRINCIPAL -->
+    <section id="menu-principal" class="tela show">
+      <h1>🩺 Alerta Prévio</h1>
+      <p class="subtitulo">Aprenda primeiros socorros de forma divertida!</p>
+
+      <div class="menu-botoes">
+        <button onclick="mostrarTela('tela-menu')">🎮 Jogar</button>
+        <button onclick="mostrarTela('tela-tutorial')">📘 Tutorial</button>
+        <button onclick="mostrarTela('tela-creditos')">💡 Créditos</button>
+      </div>
+    </section>
+
+    <!-- 🎮 ESCOLHER DIFICULDADE -->
+    <section id="tela-menu" class="tela">
+      <h2>Escolha a Dificuldade</h2>
+      <div class="botoes">
+        <button onclick="selecionarDificuldade('facil')">Fácil 🌱</button>
+        <button onclick="selecionarDificuldade('medio')">Médio ⚕️</button>
+        <button onclick="selecionarDificuldade('dificil')">Difícil 🚑</button>
+      </div>
+      <button class="voltar" onclick="mostrarTela('menu-principal')">⬅ Voltar</button>
+    </section>
+
+    <!-- 📘 TUTORIAL -->
+    <section id="tela-tutorial" class="tela">
+      <h2>Como jogar</h2>
+      <p>Responda perguntas sobre primeiros socorros e aprenda como agir em emergências!</p>
+      <ul class="lista">
+        <li>✅ Escolha a dificuldade.</li>
+        <li>❤️ Você tem vidas limitadas.</li>
+        <li>🎯 Cada acerto vale pontos.</li>
+        <li>📊 Veja sua pontuação ao final.</li>
+      </ul>
+      <button class="voltar" onclick="mostrarTela('menu-principal')">⬅ Voltar</button>
+    </section>
+
+    <!-- 💡 CRÉDITOS -->
+    <section id="tela-creditos" class="tela">
+      <h2>Créditos</h2>
+      <p><b>Alerta Prévio</b> — Projeto educativo sobre primeiros socorros.</p>
+      <p>Desenvolvido com empatia, segurança e cidadania. ❤️</p>
+      <button class="voltar" onclick="mostrarTela('menu-principal')">⬅ Voltar</button>
+    </section>
+
+    <!-- 🚀 INÍCIO DO JOGO -->
+    <section id="tela-inicial" class="tela">
+      <h2>Pronto para começar?</h2>
+      <button onclick="mostrarPergunta(0)">Iniciar Quiz</button>
+      <div id="vidas"></div>
+    </section>
+
+    <!-- ❓ PERGUNTAS -->
+    <section id="tela-pergunta" class="tela">
+      <div id="vidas"></div>
+      <div class="card">
+        <h3 id="pergunta-texto"></h3>
+        <img id="pergunta-imagem" src="imagens/placeholder.png" alt="Imagem da pergunta">
+        <form id="form-opcoes"></form>
+        <button onclick="verificarResposta()">Responder</button>
+      </div>
+    </section>
+
+    <!-- 🏁 FINAL -->
+    <section id="tela-final" class="tela">
+      <h2 id="mensagem-final"></h2>
+      <p>Sua pontuação: <span id="pontuacao-final"></span></p>
+      <button onclick="reiniciarQuiz()">Jogar Novamente</button>
+      <button class="voltar" onclick="mostrarTela('menu-principal')">🏠 Menu Principal</button>
+    </section>
+  </div>
+
+  <script>
+    const perguntas = [
+      { texto: "O que fazer ao encontrar alguém inconsciente?", imagem: "imagens/inconsciente.jpg", opcoes: ["Sacudir a pessoa", "Verificar se está respirando", "Dar água", "Chamar um parente"], correta: 1 },
+      { texto: "Número dos Bombeiros?", imagem: "imagens/bombeiro.avif", opcoes: ["190", "192", "193", "199"], correta: 2 },
+      { texto: "O que fazer em caso de engasgo em adultos?", imagem: "imagens/engasgo.jpg", opcoes: ["Colocar de cabeça pra baixo", "Tapinhas nas costas", "Manobra de Heimlich", "Dar água"], correta: 2 },
+      { texto: "Primeiro passo em hemorragia intensa?", imagem: "imagens/hemorragia.jpg", opcoes: ["Chamar o SAMU", "Fazer compressão direta", "Dar água", "Esperar ajuda"], correta: 1 },
+      { texto: "Queimadura leve, o que fazer?", imagem: "imagens/queimadura.jpg", opcoes: ["Passar manteiga", "Lavar com água corrente", "Colocar gelo", "Usar pasta de dente"], correta: 1 },
+      { texto: "Pessoa teve um desmaio, o que fazer?", imagem: "imagens/desmaio.jpg", opcoes: ["Levantar imediatamente", "Deitar e elevar as pernas", "Dar café", "Bater no rosto"], correta: 1 },
+      { texto: "Em uma crise convulsiva, o que NÃO fazer?", imagem: "imagens/convulsao.jpg", opcoes: ["Colocar algo na boca", "Afrouxar roupas", "Proteger a cabeça", "Afastar objetos perigosos"], correta: 0 },
+      { texto: "Choque elétrico: o que fazer primeiro?", imagem: "imagens/choque.jpg", opcoes: ["Tocar na vítima", "Desligar a energia", "Puxar com pano", "Jogar água"], correta: 1 }
+    ];
+
+    let dificuldade = "", vidas = 0, perguntaAtual = 0, pontuacao = 0;
+    const maxVidas = 5;
+
+    function mostrarTela(id) {
+      document.querySelectorAll(".tela").forEach(t => t.classList.remove("show"));
+      document.getElementById(id).classList.add("show");
+    }
+
+    function selecionarDificuldade(nivel) {
+      dificuldade = nivel;
+      vidas = nivel === "facil" ? 5 : nivel === "medio" ? 3 : 1;
+      pontuacao = 0;
+      mostrarTela("tela-inicial");
+      atualizarVidas();
+    }
+
+    function atualizarVidas() {
+      const divVidas = document.getElementById("vidas");
+      divVidas.innerHTML = "";
+      for (let i = 0; i < vidas; i++) divVidas.innerHTML += '<img src="imagens/coracao_vermelho.png">';
+      for (let i = vidas; i < maxVidas; i++) divVidas.innerHTML += '<img src="imagens/coracao_branco.png">';
+    }
+
+    function mostrarPergunta(index) {
+      if (index >= perguntas.length) return finalizarQuiz();
+      mostrarTela("tela-pergunta");
+      atualizarVidas();
+
+      const pergunta = perguntas[index];
+      document.getElementById("pergunta-texto").innerText = pergunta.texto;
+      document.getElementById("pergunta-imagem").src = pergunta.imagem;
+
+      const form = document.getElementById("form-opcoes");
+      form.innerHTML = "";
+      pergunta.opcoes.forEach((opcao, i) => {
+        form.innerHTML += `<label id="opcao-${i}"><input type="radio" name="opcao" value="${i}"> ${opcao}</label>`;
+      });
+    }
+
+    function verificarResposta() {
+      const selecionada = [...document.getElementsByName("opcao")].find(op => op.checked);
+      if (!selecionada) return alert("Selecione uma opção!");
+
+      const i = parseInt(selecionada.value);
+      const correta = perguntas[perguntaAtual].correta;
+
+      document.querySelectorAll("label").forEach(l => l.classList.remove("acerto", "erro"));
+      if (i === correta) {
+        document.getElementById(`opcao-${i}`).classList.add("acerto");
+        pontuacao += 10;
+      } else {
+        document.getElementById(`opcao-${i}`).classList.add("erro");
+        vidas--;
+      }
+
+      atualizarVidas();
+
+      setTimeout(() => {
+        if (vidas <= 0) finalizarQuiz();
+        else {
+          perguntaAtual++;
+          mostrarPergunta(perguntaAtual);
+        }
+      }, 800);
+    }
+
+    function finalizarQuiz() {
+      mostrarTela("tela-final");
+      document.getElementById("pontuacao-final").innerText = pontuacao + " pontos";
+      let msg = pontuacao < 40 ? "🩹 Você pode melhorar!" :
+                pontuacao < 70 ? "🚑 Muito bem!" :
+                "🏅 Excelente, socorrista!";
+      document.getElementById("mensagem-final").innerText = msg;
+    }
+
+    function reiniciarQuiz() {
+      dificuldade = ""; vidas = 0; perguntaAtual = 0; pontuacao = 0;
+      mostrarTela("menu-principal");
+    }
+  </script>
+</body>
+</html>
